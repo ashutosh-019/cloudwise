@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWise</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef4f8;--fg:#102a43;--line:#829ab1;--hi:#0b69a3}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2233;--fg:#e6f0f7;--line:#627d98;--hi:#6cc4f5}}
+body{margin:0 auto;max-width:34rem;padding:1.5rem;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+label{display:block;margin-top:1rem}input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:.5rem}
+button{margin-top:1.25rem}
+.layer{border:1px solid var(--line);padding:.6rem;margin-top:.4rem;display:flex;justify-content:space-between}
+.pick{border:3px solid var(--hi);font-weight:700}
+</style></head><body>
+<h1>CloudWise</h1><p>Find the cloud service model that fits your project.</p>
+<form id="f">
+<label>Monthly users<input name="users" type="number" min="1" max="1000000" value="100" required></label>
+<label>Storage in GB<input name="storage" type="number" min="0" max="100000" value="10" required></label>
+<label>Server control needed<select name="control"><option value="low">Little or none</option><option value="high">Full control of OS and servers</option></select></label>
+<label>Will you write your own code?<select name="custom"><option value="yes">Yes</option><option value="no">No</option></select></label>
+<button>Get recommendation</button></form>
+<div id="out" aria-live="polite"></div>
+<script>
+f.onsubmit=async e=>{e.preventDefault();out.textContent='Calculating…';
+try{const r=await fetch('/api/advise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+const d=await r.json();if(!r.ok)throw new Error(d.error);
+out.innerHTML=`<h2>Use ${d.model}</h2><p>${d.reason} ${d.ops}</p>`+Object.entries(d.costs).map(([k,v])=>`<div class="layer ${k===d.model?'pick':''}"><span>${k}</span><span>₹${v.toLocaleString('en-IN')} a month</span></div>`).join('')+'<p>Costs use sample rates, not real provider prices.</p>';
+}catch(x){out.textContent=x.message||'Could not reach the server. Try again.'}};
+</script></body></html>
